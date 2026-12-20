@@ -2,6 +2,7 @@
 
 import logging
 
+from . import __version__
 from .config import JankinsConfig
 from .jenkins import JenkinsAdapter
 from .logging_utils import setup_logging
@@ -34,7 +35,7 @@ class JankinsServer:
         self.jenkins_adapter = JenkinsAdapter(config)
 
         # Create MCP server
-        self.mcp_server = MCPServer(name="jankins", version="0.2.1")
+        self.mcp_server = MCPServer(name="jankins", version=__version__)
 
         # Register tools and prompts
         register_all_tools(self.mcp_server, self.jenkins_adapter, self.config)

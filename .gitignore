@@ -40,6 +40,7 @@ venv.bak/
 .pytest_cache/
 .coverage
 htmlcov/
+coverage.xml
 .tox/
 .mypy_cache/
 .ruff_cache/
