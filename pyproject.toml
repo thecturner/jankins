@@ -55,6 +55,12 @@ dev = [
     "python-semantic-release>=9.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/thecturner/jankins"
+Repository = "https://github.com/thecturner/jankins"
+Issues = "https://github.com/thecturner/jankins/issues"
+Changelog = "https://github.com/thecturner/jankins/blob/master/CHANGELOG.md"
+
 [project.scripts]
 jankins = "jankins.__main__:main"
 

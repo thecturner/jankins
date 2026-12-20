@@ -7,6 +7,8 @@ Follows best practices for error handling in MCP servers.
 import uuid
 from enum import Enum
 
+DEFAULT_DOCS_URL = "https://github.com/thecturner/jankins#troubleshooting"
+
 
 class ErrorCode(Enum):
     """MCP-compliant error codes mapped to JSON-RPC semantics."""
@@ -49,7 +51,7 @@ class JankinsError(Exception):
         self.hint = hint or self._default_hint()
         self.next_actions = next_actions or []
         self.correlation_id = correlation_id or str(uuid.uuid4())
-        self.docs_url = docs_url or "https://github.com/your-org/jankins#troubleshooting"
+        self.docs_url = docs_url or DEFAULT_DOCS_URL
 
     def _default_hint(self) -> str:
         """Provide default hint based on error code."""

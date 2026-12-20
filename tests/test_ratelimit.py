@@ -3,7 +3,6 @@
 import time
 
 import pytest
-
 from jankins.middleware.ratelimit import RateLimitBucket, RateLimiter
 
 
@@ -142,3 +141,36 @@ class TestRateLimiter:
         assert "active_buckets" in stats
         assert "bucket_details" in stats
         assert stats["active_buckets"] >= 1
+
+
+@pytest.mark.unit
+class TestRateLimitIdentifier:
+    """Identifier extraction falls back to client IP on bad credentials."""
+
+    @staticmethod
+    def _middleware():
+        from jankins.middleware.ratelimit import RateLimitMiddleware
+
+        return RateLimitMiddleware(app=None, rate_limiter=RateLimiter())
+
+    @staticmethod
+    def _request(headers):
+        from starlette.requests import Request
+
+        raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+        scope = {"type": "http", "headers": raw, "client": ("203.0.113.9", 4242)}
+        return Request(scope)
+
+    def test_basic_auth_username_is_used(self):
+        import base64
+
+        token = base64.b64encode(b"alice:secret").decode()
+        request = self._request({"Authorization": f"Basic {token}"})
+
+        assert self._middleware()._get_identifier(request) == "user:alice"
+
+    @pytest.mark.parametrize("bad", ["!!!not-base64!!!", "/w=="])
+    def test_malformed_basic_auth_falls_back_to_ip(self, bad):
+        request = self._request({"Authorization": f"Basic {bad}"})
+
+        assert self._middleware()._get_identifier(request) == "ip:203.0.113.9"
