@@ -265,8 +265,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 username = decoded.split(":")[0]
                 if username:
                     return f"user:{username}"
-            except Exception:
-                pass
+            except ValueError:
+                # Covers binascii.Error and UnicodeDecodeError from bad credentials
+                logger.debug("Malformed Basic auth header; falling back to client IP")
 
         # Fallback to client IP
         # Check X-Forwarded-For for proxied requests
